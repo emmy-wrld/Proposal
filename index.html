@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Only Question That Matters</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind with dramatic colors and fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#4C1D95', // Deep Violet
+                        'accent': '#F43F5E', // Rose Red
+                        'text-light': '#FEE2E2', // Off-White/Pink
+                        'card-bg': 'rgba(255, 255, 255, 0.1)', // Frosted Glass effect base
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Georgia', 'serif'],
+                    },
+                    animation: {
+                        'reveal': 'reveal 1.5s ease-out forwards',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'confetti-fall': 'confettiFall 3s ease-in-out forwards',
+                    },
+                    keyframes: {
+                        reveal: {
+                            '0%': { opacity: '0', transform: 'translateY(50px) scale(0.9)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { transform: 'scale(1)', filter: 'drop-shadow(0 0 10px rgba(244, 63, 94, 0.7))' },
+                            '50%': { transform: 'scale(1.05)', filter: 'drop-shadow(0 0 20px rgba(244, 63, 94, 1))' },
+                        },
+                        confettiFall: {
+                            '0%': { transform: 'translate(0, -100px) rotate(0deg)', opacity: '1' },
+                            '100%': { transform: 'translate(var(--x), var(--y)) rotate(var(--r))', opacity: '0.5' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base dramatic background */
+        body {
+            background: linear-gradient(135deg, #1f013b 0%, #4b0082 100%); /* Deep purple gradient */
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* Frosted Glass Effect for the Card */
+        #proposal-card {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Styling for Confetti Container */
+        #confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        /* Styling for individual confetti pieces */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        /* Custom glow for the final question reveal */
+        #final-question h2 {
+            text-shadow: 0 0 10px #F43F5E, 0 0 20px #F43F5E;
+        }
+    </style>
+</head>
+<body class="font-sans">
+
+    <!-- Confetti Container (hidden until YES is clicked) -->
+    <div id="confetti-container"></div>
+
+    <!-- Main Proposal Card Container -->
+    <div id="proposal-card" 
+         class="w-full max-w-xl mx-auto rounded-[30px] shadow-2xl p-8 md:p-12 
+                border-t-8 border-accent text-text-light
+                transform transition-all duration-700 ease-out 
+                opacity-0 animate-[reveal_1.5s_ease-out_0.5s_forwards]">
+
+        <!-- Title and Introduction -->
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-accent mb-3 font-display">
+                The Constellation I Follow
+            </h1>
+            <p class="text-lg opacity-80">(Read this when you're ready for magic.)</p>
+        </header>
+
+        <!-- Main Body of the Letter -->
+        <section class="space-y-6 text-base md:text-lg leading-relaxed">
+            <p class="animate-[reveal_1.5s_ease-out_1.0s_forwards] opacity-0">
+                My dearest Anjola, everything about our journey has felt like a perfect, unexpected alignment of stars. You walked into my life and suddenly, the colors were brighter, the silence was richer, and the future was no longer a blank page, but a vibrant canvas I desperately want to paint with you.
+            </p>
+            <p class="animate-[reveal_1.5s_ease-out_1.3s_forwards] opacity-0">
+                I don't just admire you, I am captivated by your depth. Your laughter is the sound of joy itself, your intelligence is dazzling, and the quiet dignity you carry is the epitome of grace. I am proposing a deliberate, focused, and utterly devoted partnership.
+            </p>
+            <p class="animate-[reveal_1.5s_ease-out_1.6s_forwards] opacity-0">
+                You are my comfort, my challenge, and my greatest adventure. I'm ready to commit to you, to choose you, every single day.
+            </p>
+        </section>
+
+        <!-- Proposal Button (Initial Click) -->
+        <div id="initial-prompt" class="text-center mt-10">
+            <button id="proposal-button" onclick="showQuestion()"
+                    class="bg-accent text-white py-4 px-10 rounded-full text-2xl font-bold 
+                           shadow-2xl shadow-accent/50
+                           transition duration-300 transform hover:scale-110 active:scale-95 
+                           flex items-center justify-center mx-auto
+                           animate-pulse-glow border-2 border-white/50">
+                <span class="mr-3 text-3xl">✨</span> Unlock the Question <span class="ml-3 text-3xl">✨</span>
+            </button>
+        </div>
+
+        <!-- Yes/No Question (Hidden until showQuestion is called) -->
+        <div id="final-question" class="text-center mt-12 hidden opacity-0">
+            <p class="text-2xl md:text-3xl font-display font-semibold mb-6 text-text-light">
+                Let's make this official. Let's make it forever.
+            </p>
+            <h2 class="text-4xl md:text-6xl font-extrabold text-accent mb-10 font-display">
+                Will you be my girlfriend?
+            </h2>
+
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                <button id="yes-btn" onclick="handleYes()"
+                        class="w-full sm:w-1/2 bg-green-500 text-white py-4 px-8 rounded-full text-2xl font-black 
+                               shadow-2xl hover:bg-green-600 transition duration-300 transform hover:scale-105 active:scale-95">
+                    ABSOLUTELY YES!
+                </button>
+                <button onclick="handleNo()"
+                        class="w-full sm:w-1/2 bg-gray-500 text-white py-4 px-8 rounded-full text-xl font-bold 
+                               shadow-lg hover:bg-gray-600 transition duration-300 transform hover:scale-105 active:scale-95">
+                    ...I need a moment (No)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Response -->
+    <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div id="modal-content" class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl transform transition-all duration-500 scale-90">
+            <h3 id="modal-title" class="text-4xl font-extrabold mb-4 text-green-600 font-display"></h3>
+            <p id="modal-message" class="text-lg text-gray-700 mb-6"></p>
+            <button id="modal-btn" onclick="hideModal()"
+                    class="bg-primary-dark text-white py-2 px-6 rounded-lg text-lg font-semibold hover:bg-primary-dark/90 transition duration-300">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Proposal Logic ---
+        
+        const WHATSAPP_URL = "https://wa.me/2349021155480?text=Yes,%20I%20will%20be%20ur%20girlfriend";
+
+        function showQuestion() {
+            // Hide the initial prompt button with a fade out
+            const initialPrompt = document.getElementById('initial-prompt');
+            initialPrompt.style.opacity = '0';
+            setTimeout(() => {
+                initialPrompt.style.display = 'none';
+            }, 500); // Wait for fade out
+
+            // Show the final question and choice buttons with a reveal
+            const finalQuestion = document.getElementById('final-question');
+            finalQuestion.classList.remove('hidden');
+            finalQuestion.style.animation = 'reveal 1.5s ease-out forwards';
+
+            // Stop the pulsing animation on the now-hidden button
+            document.getElementById('proposal-button').classList.remove('animate-pulse-glow');
+        }
+
+        function handleYes() {
+            // 1. Show a brief success message in the modal
+            const title = "YES! I'M OVERJOYED!";
+            const message = "You've made me the happiest man! Click 'Continue' to send your official acceptance message directly to me on WhatsApp!";
+            
+            showModal(title, message, true);
+            
+            // 2. Change the modal button action to redirect to WhatsApp
+            const modalButton = document.getElementById('modal-btn');
+            modalButton.textContent = "Continue to WhatsApp";
+            
+            // We use an anonymous function to wrap the redirect, overriding the default hideModal()
+            modalButton.onclick = function() {
+                window.location.href = WHATSAPP_URL;
+            };
+            
+            // 3. Trigger Confetti Celebration
+            startConfetti();
+        }
+
+        function handleNo() {
+            // 1. Reset the modal button to the default action (hideModal)
+            const modalButton = document.getElementById('modal-btn');
+            modalButton.textContent = "Close";
+            modalButton.onclick = hideModal;
+
+            // 2. Show the playful, persistent 'No' response
+            const title = "Access Denied!";
+            const message = "Hold on a second! That button is currently disabled. My heart's programming only recognizes one input: 'Yes'. Please retry with the green button. 😉";
+            showModal(title, message, false);
+
+            // 3. Add a temporary visual shake to the YES button for drama
+            const yesBtn = document.getElementById('yes-btn');
+            yesBtn.style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                yesBtn.style.animation = 'none';
+            }, 500);
+        }
+
+        // --- Custom Modal Functions ---
+
+        function showModal(title, message, isSuccess) {
+            const modal = document.getElementById('custom-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+
+            // Update colors based on success/failure
+            if (isSuccess) {
+                modalTitle.classList.add('text-green-600');
+                modalTitle.classList.remove('text-accent');
+            } else {
+                modalTitle.classList.add('text-accent');
+                modalTitle.classList.remove('text-green-600');
+            }
+
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            modal.classList.add('opacity-100');
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            modal.classList.remove('opacity-100');
+        }
+
+        // --- Confetti Generation Logic (CSS/JS Simulation) ---
+
+        const confettiColors = ['#F43F5E', '#FBBF24', '#8B5CF6', '#FFFFFF'];
+        const confettiContainer = document.getElementById('confetti-container');
+
+        function createConfettiPiece(color) {
+            const piece = document.createElement('div');
+            piece.classList.add('confetti');
+            piece.style.backgroundColor = color;
+            
+            // Random start position near the top center
+            const startX = (Math.random() * 100) - 10; // -10% to 90% wide
+            const startY = -50; // Above the viewport
+
+            piece.style.left = `${startX}vw`;
+            piece.style.top = `${startY}px`;
+            
+            // Random target position (x and y offset, and rotation)
+            const targetX = (Math.random() * 200) - 100; // -100 to 100
+            const targetY = (Math.random() * 800) + 700; // 700+ pixels down
+            const targetR = (Math.random() * 720) - 360; // Random rotation
+
+            piece.style.setProperty('--x', `${targetX}px`);
+            piece.style.setProperty('--y', `${targetY}px`);
+            piece.style.setProperty('--r', `${targetR}deg`);
+            
+            piece.style.animation = `confettiFall ${Math.random() * 2 + 3}s ease-in-out forwards`;
+            piece.style.animationDelay = `${Math.random() * 0.5}s`;
+
+            confettiContainer.appendChild(piece);
+
+            // Clean up piece after animation
+            piece.onanimationend = () => piece.remove();
+        }
+
+        function startConfetti() {
+            for (let i = 0; i < 75; i++) {
+                const color = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                createConfettiPiece(color);
+            }
+        }
+        
+        // Add a simple shake animation keyframe for the handleNo function
+        const style = document.createElement('style');
+        style.type = 'text/css';
+        style.innerHTML += `
+            @keyframes shake {
+                0% { transform: translateX(0); }
+                20% { transform: translateX(-10px); }
+                40% { transform: translateX(10px); }
+                60% { transform: translateX(-10px); }
+                80% { transform: translateX(10px); }
+                100% { transform: translateX(0); }
+            }
+        `;
+        document.getElementsByTagName('head')[0].appendChild(style);
+
+    </script>
+</body>
+</html>
